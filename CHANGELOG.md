@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- *Saved* view grouped by tag: opening or closing a tag, or *Expand All* / *Collapse All*, now applies to every window: the windows already open follow at once, and new windows open with the same tags open instead of every tag. *Expand All* / *Collapse All* also set the state of tags created later. The state is kept in `tag-state.json` in the extension's global storage.
+
 ## 0.2.1
 
 - Maintenance release: the release workflow now uses GitHub Actions that run on Node 24. No changes to the extension itself.
