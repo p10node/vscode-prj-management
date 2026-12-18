@@ -73,10 +73,18 @@ export function load(file: string): LoadResult {
   }
 }
 
-/** Atomic write: temp file + rename, so a crash never leaves a half-written file. */
-export function save(file: string, projects: Project[]): void {
+/**
+ * Atomic write: temp file + rename, so a crash never leaves a half-written file and a reader
+ * (another window, a file watcher) sees either the old content or the new, never a mix.
+ * The temp name carries the process id, so two windows writing at once do not share it.
+ */
+export function writeJsonAtomic(file: string, data: unknown): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(projects, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8');
   fs.renameSync(tmp, file);
+}
+
+export function save(file: string, projects: Project[]): void {
+  writeJsonAtomic(file, projects);
 }

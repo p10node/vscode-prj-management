@@ -16,7 +16,7 @@ Independent implementation inspired by the idea of "Project Manager" extensions;
 - **Save Project**: store the current folder or `.code-workspace` under a name.
 - **Quick switch**: `Cmd+Alt+P` (`Shift+Alt+P` on Windows/Linux) lists projects; pick one to open it.
 - **Never clobbers the open project**: projects open in a new window by default (`p10.openIn`). To replace the current one, right-click → *Open in Current Window* or use the folder button in the sidebar. On macOS, VS Code's `window.nativeTabs` turns new windows into tabs.
-- **Sidebar** (activity bar → Projects): *Saved* (list or grouped by tag, with *Expand All* / *Collapse All* buttons for the tags) and *Detected (Git)* (collapsed until you open it).
+- **Sidebar** (activity bar → Projects): *Saved* (list or grouped by tag, with *Expand All* / *Collapse All* buttons for the tags; opening or closing a tag does the same in every window, open now or later) and *Detected (Git)* (collapsed until you open it).
 - **Tags**: right-click a project → *Edit Tags*; `Filter Projects by Tag` from the title bar.
 - **Sort**: the sort button in the *Saved* title bar (or `Sort Projects By…`) switches between Name (A→Z / Z→A), Path, Saved order (oldest / newest first) and Recently opened. Applies to the sidebar and the quick pick.
 - **Auto-detect repos**: set `p10.git.baseFolders` and repositories under them appear in *Detected*.

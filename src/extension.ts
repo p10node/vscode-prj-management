@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import * as storage from './lib/storage';
 import { scan } from './lib/scanner';
 import { SORT_MODES, sortLabel, sortProjects, toSortMode } from './lib/sort';
-import { SavedProvider, DetectedProvider, ProjectItem } from './lib/tree';
+import { SavedProvider, DetectedProvider, ProjectItem, TagItem, type SavedNode } from './lib/tree';
 import type { Project, ProjectRef } from './lib/types';
 
 /** What a command receives: a tree item (sidebar), a project (internal call), or nothing (palette). */
@@ -359,10 +359,35 @@ export function activate(context: vscode.ExtensionContext): void {
   };
   vscode.commands.executeCommand('setContext', 'p10.viewAsTags', viewAsTags);
 
-  const savedProvider = new SavedProvider(sortedProjects, isCurrent, () => viewAsTags);
+  // Beside projects.json by default, but always in global storage: it is per machine UI state,
+  // not something to write into a folder the user may sync or keep under version control.
+  const tagStateFile = path.join(context.globalStorageUri.fsPath, 'tag-state.json');
+  try {
+    fs.mkdirSync(path.dirname(tagStateFile), { recursive: true }); // a watcher on a missing folder may never fire
+  } catch {
+    /* the tag state then stays per window */
+  }
+  const savedProvider = new SavedProvider(sortedProjects, isCurrent, () => viewAsTags, tagStateFile);
   const detectedProvider = new DetectedProvider(unsavedDetected, isCurrent);
   providers = { saved: savedProvider, detected: detectedProvider };
-  savedView = vscode.window.createTreeView('p10Saved', { treeDataProvider: savedProvider });
+  const view = vscode.window.createTreeView('p10Saved', { treeDataProvider: savedProvider });
+  savedView = view;
+  // A tag opened or closed here is opened or closed in every window, open now or later.
+  const rememberTag = (expanded: boolean) => (e: vscode.TreeViewExpansionEvent<SavedNode>) => {
+    if (e.element instanceof TagItem) savedProvider.rememberTag(e.element, expanded);
+  };
+  const tagStateWatcher = vscode.workspace.createFileSystemWatcher(
+    new vscode.RelativePattern(vscode.Uri.file(path.dirname(tagStateFile)), path.basename(tagStateFile))
+  );
+  const reloadTagState = () => savedProvider.reloadTagState();
+  context.subscriptions.push(
+    view.onDidExpandElement(rememberTag(true)),
+    view.onDidCollapseElement(rememberTag(false)),
+    tagStateWatcher,
+    tagStateWatcher.onDidChange(reloadTagState),
+    tagStateWatcher.onDidCreate(reloadTagState),
+    tagStateWatcher.onDidDelete(reloadTagState)
+  );
 
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
 
